@@ -772,3 +772,78 @@ Open work:
   current permissions.
 - Real sign-in/sign-up and a persistent friends list remain unimplemented
   until an account backend and its security/API requirements are selected.
+
+---
+## 2026-12-03 — Restore the standard client UI and add Right Shift quick settings
+
+Request and scope:
+- The user asked to remove the Jester presentation and add a Right Shift
+  in-game menu for single-player and multiplayer. They selected the safe
+  scope: restore the prior EaglerCraftX/vanilla presentation and provide
+  client-side visual/accessibility settings only. No multiplayer gameplay
+  cheats, server-rule bypasses, or advantage-granting options were added.
+
+Files changed:
+- `README.md`: restored the EaglerCraftX 26.1.2 project heading and description.
+- `public/index.html`: restored the EaglerCraftX page metadata, favicon link,
+  loading screen, title overlay, and original color treatment.
+- `public/logo.svg`: restored the pre-Jester logo and original file mode.
+- `sources/teavm/java/net/minecraft/client/gui/screens/TitleScreen.java`:
+  removed the Jester title card and account/friends placeholder actions;
+  restored the existing vanilla-style Singleplayer, Multiplayer, disabled
+  Realms, Options, and Quit layout.
+- `sources/teavm/java/net/minecraft/client/gui/components/Button.java`:
+  removed the global Jester colors and restored vanilla widget sprites and
+  fallback bevel rendering.
+- `sources/teavm/java/net/minecraft/client/gui/screens/options/OptionsScreen.java`:
+  removed the Jester settings panel treatment and restored the tiled vanilla
+  menu background and standard Options heading.
+- `sources/teavm/java/net/minecraft/client/gui/screens/JesterInfoScreen.java`
+  and `tests/e2e/jester-client.spec.ts`: deleted the branding-only account
+  placeholder screen and its Jester-specific UI test.
+- `sources/teavm/java/net/minecraft/client/KeyMapping.java`: added the
+  Right Shift scan code (54).
+- `sources/teavm/java/net/minecraft/client/KeyboardHandler.java`: routes
+  Right Shift to the quick settings menu when a world is loaded and no screen
+  is open. The condition applies to both local and multiplayer worlds.
+- `sources/teavm/java/net/minecraft/client/gui/screens/QuickSettingsScreen.java`
+  (new): added an ordinary in-game menu with FOV decrement/increment buttons
+  (5-degree steps, clamped by the existing Options setter), Accessibility and
+  Options navigation, and Back to Game. Escape or Right Shift closes it.
+- `tests/e2e/pause-options.spec.ts`: added checks for opening/closing the
+  menu in a local world and for persisting an FOV increase.
+- `tests/e2e/gateway-protocol.spec.ts`: added checks that the same menu opens
+  and closes during a real gateway-backed multiplayer session.
+- `tests/e2e/shell.spec.ts`: restored the EaglerCraftX shell-title assertion.
+- `docs/IMPLEMENTATION-COVERAGE.md` and `docs/UI-FIDELITY.md`: removed Jester
+  presentation claims and documented the Right Shift visual/accessibility menu.
+
+Verification:
+- `./gradlew --no-daemon :sources:compileTeavmJava`: passed.
+- `./gradlew --no-daemon :sources:generateJavaScript`: passed. The generated
+  TeaVM bundle contains the new `Quick Settings`, `Decrease FOV`, and
+  `Increase FOV` strings.
+- `npm run e2e -- --list --grep "Right Shift"`: passed discovery; found the
+  single-player and multiplayer test cases (2 tests).
+- `npm run e2e -- --grep "serves the site metadata files|uses the expected content types|returns 404 for unknown paths"`:
+  passed, 3/3.
+- The attempted browser run for the new single-player/multiplayer paths could
+  not execute: Chromium exits before launch because this environment lacks
+  `libatk-1.0.so.0`; the multiplayer test also skipped because local gateway
+  jars are not built. This is an environment limitation, not a passing
+  gameplay test.
+- `git diff --check`: passed.
+- Code commit: `5b36ee0` — `feat: restore vanilla UI and add quick settings`.
+  The worklog update is being committed separately and both commits will be
+  pushed together to the existing PR branch. No Actions run ID exists yet;
+  PR #5 remains open and the live deployment has not been changed or verified.
+
+Open work:
+- Push the code and worklog commits to the existing PR branch.
+- Run the two browser-backed Right Shift tests with Chromium's missing system
+  library and the gateway jars available; confirm the local FOV behavior and
+  active multiplayer session.
+- Merge through the parent repository's normal review flow, then verify the
+  Build & Deploy workflow and the deployed client bytes.
+- Real account sign-in, username selection, skin customization, and
+  multiplayer cheat features are still not part of this implementation.

@@ -746,9 +746,14 @@ Verification performed:
   Chromium requires the missing system library `libatk-1.0.so.0`. Installing
   OS-level libraries was not attempted. The new in-browser menu flow has
   therefore been type/spec-discovery checked but not executed locally.
-- `git diff --check` passed. Commit `0562754dab98b5e09b4e2e479a07344c012758b0`
-  (`feat: brand client UI as Jester Client`) and follow-up
-  `99e73d4` (`docs: record Jester Client implementation status`) were created.
+- `git diff --check` passed. The implementation commit is
+  `0562754dab98b5e09b4e2e479a07344c012758b0`
+  (`feat: brand client UI as Jester Client`). Follow-up commits:
+  `99e73d4` (`docs: record Jester Client implementation status`),
+  `32c4f29` (`docs: record Jester Client pull request`) and
+  `4c9977d` (`docs: note PR workflow trigger limitation`).
+  They keep the worklog accurate as the branch was published and PR checks
+  were inspected.
   GitHub denied direct writes to the parent repository; Codespaces switched
   `origin` to the `CheezyZtar/eaglercraft-26.1.2` fork. Both commits were
   published on fork branch `jester-client-ui`. Pull request #5 was opened

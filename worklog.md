@@ -754,7 +754,10 @@ Verification performed:
   published on fork branch `jester-client-ui`. Pull request #5 was opened
   against `APPLEPIE6969/eaglercraft-26.1.2:main`:
   https://github.com/APPLEPIE6969/eaglercraft-26.1.2/pull/5. CI and live-site
-  verification are pending.
+  verification are pending. `gh pr checks 5` reports no checks because
+  `.github/workflows/ci.yml` triggers only on pushes to `main` or
+  `workflow_dispatch`, not on pull requests; no Actions run ID exists for
+  this branch.
 
 Open work:
 - Run the repository's full CI build, which generates the TeaVM bundle, then

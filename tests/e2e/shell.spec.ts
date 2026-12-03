@@ -25,9 +25,9 @@ test.describe('client shell', () => {
     expect(booted, 'the TeaVM bundle must export self.main').toBe(true);
   });
 
-  test('loads the Jester Client shell', async ({ clientPage }) => {
+  test('loads the EaglerCraftX shell', async ({ clientPage }) => {
     const title = await clientPage.title();
-    expect(title, 'the document title must identify the client').toMatch(/Jester Client/i);
+    expect(title, 'the document title must identify the client').toMatch(/EaglerCraftX/i);
 
     const missing = await readMissingShellElements(clientPage);
     expect(missing, 'the shell must provide its required elements').toEqual([]);

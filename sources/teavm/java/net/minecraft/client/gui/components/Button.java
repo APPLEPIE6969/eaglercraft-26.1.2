@@ -8,12 +8,22 @@ import net.lax1dude.eaglercraft.v2_6.adapter.EaglerGuiImpl;
 /**
  * EaglerCraft 26.1.2 browser override for the MC {@code Button}.
  *
- * <p>Uses the Jester Client dark-violet button theme and fires
- * {@link OnPress} when left-clicked. Rendering goes through
- * {@link EaglerGuiImpl}'s batched 2D pipeline.</p>
+ * <p>Blits the real Mojang sprite (the same PNG the official 26.1.2
+ * client ships) with the vanilla nine-slice scaling the sprite metadata
+ * declares ({@code border: 3}), and fires {@link OnPress} when
+ * left-clicked. Rendering goes through {@link EaglerGuiImpl}'s batched
+ * textured-quad pipeline.</p>
  *
- * <p>Vanilla button dimensions and interaction semantics are retained;
- * only the visual treatment is customized.</p>
+ * <p>Geometry and render states mirror the decompiled 26.1.2 widget
+ * (see docs/UI-FIDELITY.md): width constants {@code SMALL_WIDTH=120},
+ * {@code DEFAULT_WIDTH=150}, {@code BIG_WIDTH=200}, height 20; three
+ * sprites - widget/button (active), widget/button_highlighted (hover),
+ * widget/button_disabled - selected exactly like vanilla
+ * {@code WidgetSprites.get(active, hovered)}; the label is white while
+ * active and {@code 0xFFA0A0A0} while disabled; hover changes the body
+ * sprite only, never the label color. Until the sprite PNGs arrive
+ * (they download asynchronously) the procedural solid-quad look is the
+ * fallback.</p>
  */
 public class Button extends AbstractWidget {
 
@@ -32,7 +42,11 @@ public class Button extends AbstractWidget {
         /** Vanilla default spacing between stacked widgets. */
         public static final int DEFAULT_SPACING = 8;
 
-        /** Vanilla widget sprite border, retained for compatibility. */
+        /**
+         * Nine-slice border of the widget/button sprites, straight from
+         * their .png.mcmeta: {@code {"type":"nine_slice", "width":200,
+         * "height":20, "border":3}}.
+         */
         public static final int SPRITE_BORDER = 3;
 
         /** Press callback, mirroring MC's Button.OnPress. */
@@ -50,13 +64,16 @@ public class Button extends AbstractWidget {
          */
         private String iconSprite = null;
 
-        private static final int COLOR_BODY = 0xFF171520;
-        private static final int COLOR_BODY_HOVER = 0xFF292238;
-        private static final int COLOR_BODY_DISABLED = 0xFF17171D;
-        private static final int COLOR_BORDER = 0xFF473858;
-        private static final int COLOR_BORDER_HOVER = 0xFFB36BDF;
-        private static final int COLOR_ACCENT = 0xFF9A5BD5;
+        private static final int COLOR_BODY = 0xFF6F6F6F;
+        private static final int COLOR_BODY_HOVER = 0xFF8291B8;
+        private static final int COLOR_BODY_DISABLED = 0xFF4A4A4A;
+        private static final int COLOR_BORDER = 0xFF000000;
+        private static final int COLOR_BEVEL_LIGHT = 0xFFA8A8A8;
+        private static final int COLOR_BEVEL_DARK = 0xFF565656;
+        private static final int COLOR_BEVEL_DISABLED = 0xFF383838;
+        /** Active label: vanilla renders the button text white (26.1.2). */
         private static final int COLOR_TEXT = 0xFFFFFFFF;
+        /** Disabled label: vanilla AbstractWidget uses -6250336 (0xFFA0A0A0). */
         private static final int COLOR_TEXT_DISABLED = 0xFFA0A0A0;
 
         public Button(int x, int y, int width, int height, String message, OnPress onPress) {
@@ -86,7 +103,15 @@ public class Button extends AbstractWidget {
                 if (!visible) return;
                 this.hovered = active && isInside(mouseX, mouseY);
 
-                renderJesterPanel();
+                // Vanilla sprite selection: WidgetSprites.get(active, hovered)
+                String sprite = !active ? "widget/button_disabled"
+                        : (hovered ? "widget/button_highlighted" : "widget/button");
+                boolean spriteDrawn = EaglerGuiImpl.drawSprite9(sprite, x, y, width, height, SPRITE_BORDER);
+
+                if (!spriteDrawn) {
+                        // Fallback: procedural bevel approximation of the sprite
+                        renderProceduralPanel();
+                }
 
                 if (iconSprite != null) {
                         // Centered 1:1 blit (vanilla CenteredIcon: (w - iw) / 2)
@@ -108,18 +133,28 @@ public class Button extends AbstractWidget {
         }
 
         /**
-         * Draws the client-specific panel without relying on loaded sprites.
+         * The pre-sprite-pipeline bevel approximation, kept as the
          * fallback for the frames before the PNGs finish loading.
          */
-        private void renderJesterPanel() {
-                boolean enabled = active;
-                int border = enabled && hovered ? COLOR_BORDER_HOVER : COLOR_BORDER;
-                int body = !enabled ? COLOR_BODY_DISABLED
-                                : (hovered ? COLOR_BODY_HOVER : COLOR_BODY);
-                EaglerGuiImpl.fillRect(x, y, width, height, border);
-                EaglerGuiImpl.fillRect(x + 1, y + 1, width - 2, height - 2, body);
-                EaglerGuiImpl.fillRect(x + 2, y + 2, 2, height - 4,
-                                enabled ? COLOR_ACCENT : COLOR_BORDER);
+        private void renderProceduralPanel() {
+                if (active) {
+                        EaglerGuiImpl.fillRect(x, y, width, height, COLOR_BORDER);
+                        EaglerGuiImpl.fillRect(x + 1, y + 1, width - 2, height - 2,
+                                hovered ? COLOR_BODY_HOVER : COLOR_BODY);
+                        EaglerGuiImpl.fillRect(x + 1, y + 1, width - 2, 1,
+                                hovered ? COLOR_BEVEL_LIGHT : COLOR_BEVEL_DARK);
+                        EaglerGuiImpl.fillRect(x + 1, y + 1, 1, height - 2,
+                                hovered ? COLOR_BEVEL_LIGHT : COLOR_BEVEL_DARK);
+                        EaglerGuiImpl.fillRect(x + 1, y + height - 2, width - 2, 1, COLOR_BEVEL_LIGHT);
+                        EaglerGuiImpl.fillRect(x + width - 2, y + 1, 1, height - 2, COLOR_BEVEL_LIGHT);
+                } else {
+                        EaglerGuiImpl.fillRect(x, y, width, height, COLOR_BORDER);
+                        EaglerGuiImpl.fillRect(x + 1, y + 1, width - 2, height - 2, COLOR_BODY_DISABLED);
+                        EaglerGuiImpl.fillRect(x + 1, y + 1, width - 2, 1, COLOR_BEVEL_DISABLED);
+                        EaglerGuiImpl.fillRect(x + 1, y + 1, 1, height - 2, COLOR_BEVEL_DISABLED);
+                        EaglerGuiImpl.fillRect(x + 1, y + height - 2, width - 2, 1, COLOR_BEVEL_DISABLED);
+                        EaglerGuiImpl.fillRect(x + width - 2, y + 1, 1, height - 2, COLOR_BEVEL_DISABLED);
+                }
         }
 
         @Override

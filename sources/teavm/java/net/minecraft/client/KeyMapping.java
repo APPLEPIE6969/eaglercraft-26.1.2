@@ -67,6 +67,7 @@ public class KeyMapping {
         public static final int SCAN_LCTRL = 29;
         public static final int SCAN_ENTER = 28;
         public static final int SCAN_LSHIFT = 42;
+        public static final int SCAN_RSHIFT = 54;
         public static final int SCAN_SPACE = 57;
         public static final int SCAN_F2 = 60;          // F2 (SET-1: F1=59, F2=60)
         public static final int SCAN_F5 = 63;

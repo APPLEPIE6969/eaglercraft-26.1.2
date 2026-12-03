@@ -43,7 +43,7 @@ async function clickBridgeButton(
 }
 
 test.describe('pause menu, options and world persistence', () => {
-  test('ESC opens the vanilla pause menu with the in-world blur, Options live-edits the blur slider (capability-gated)', async ({
+  test('Right Shift quick settings and ESC pause/options flow work in-world (capability-gated)', async ({
     browser,
   }, testInfo) => {
     test.setTimeout(BOOT_TIMEOUT + READY_TIMEOUT + 120_000);
@@ -75,6 +75,28 @@ test.describe('pause menu, options and world persistence', () => {
     const worldState = await waitForTelemetry(page, 30_000, (t) => t.inWorld);
     expect(worldState?.inWorld, 'the client must be in a world before the pause menu test').toBe(true);
     expect(worldState?.screen, 'in world with no screen open the bridge reports "in-game"').toBe('in-game');
+
+    // Right Shift opens the same non-cheat visual settings menu in any loaded world.
+    await page.keyboard.press('ShiftRight');
+    const quickSettings = await waitForTelemetry(page, 15_000, (t) =>
+      t.screen.includes('QuickSettingsScreen'));
+    expect(quickSettings?.screen.includes('QuickSettingsScreen')).toBe(true);
+    const quickSettingsIds = (quickSettings?.buttons ?? []).map((button) => button.id);
+    for (const id of ['decreasefov', 'increasefov', 'accessibility', 'options', 'backtogame']) {
+      expect(quickSettingsIds, `Quick Settings must expose "${id}"`).toContain(id);
+    }
+
+    await clickBridgeButton(page, 'increasefov', 'Quick Settings must expose Increase FOV');
+    const fovAfter = await page.evaluate(() => {
+      const key = Object.keys(window.localStorage).find((candidate) =>
+        candidate.endsWith('.profile.fov'));
+      return key ? Number(window.localStorage.getItem(key)) : null;
+    });
+    expect(fovAfter, 'Increase FOV must persist the updated value').toBe(75);
+
+    await page.keyboard.press('ShiftRight');
+    const backFromQuickSettings = await waitForTelemetry(page, 15_000, (t) => t.screen === 'in-game');
+    expect(backFromQuickSettings?.screen, 'Right Shift must close Quick Settings').toBe('in-game');
 
     // ── ESC opens the vanilla pause menu over the blurred world ──
     await page.keyboard.press('Escape');

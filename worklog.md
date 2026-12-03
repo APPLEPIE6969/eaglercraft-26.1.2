@@ -676,3 +676,198 @@ retry re-pins the camera and verifies the crosshair (face 'up', aim
 settled, target != feet cell) before a wide right-press, success is
 verified by the edits counter + stack consumption, and the placed
 cobblestone is located near the aimed cell.
+
+---
+## 2026-12-03 — Jester Client branded UI first pass
+
+Scope and decisions:
+- The requested client name is **Jester Client** with a polished dark-violet
+  theme, custom title/menu and options presentation, while retaining the
+  Minecraft 26.1.2 gameplay and settings already in the port.
+- Account registration/login and a synced friends service were explicitly
+  deferred. The repository has no Jester account API or identity store.
+  The new Sign In, Sign Up and Friends buttons therefore open honest
+  informational screens; no password fields, local credential storage or
+  simulated friend data were added.
+
+Files changed:
+- `README.md`: changed the project-facing heading and description to Jester
+  Client while retaining the EaglercraftX 26.1.2 implementation reference.
+- `public/index.html`: updated document/social metadata, loading title,
+  loading colors and the title-overlay footer to the Jester identity. Kept
+  the internal canvas ID and runtime configuration unchanged for existing
+  automation and browser boot behavior.
+- `public/logo.svg`: replaced the previous mark with a custom violet/pink
+  jester-inspired favicon. `index.html` now references this SVG directly.
+- `sources/teavm/java/net/minecraft/client/gui/components/Button.java`:
+  applied the dark-violet palette, hover border and accent rail to buttons
+  globally; kept vanilla button dimensions, labels, enabled behavior and
+  click callbacks.
+- `sources/teavm/java/net/minecraft/client/gui/screens/TitleScreen.java`:
+  replaced the vanilla button grid with a centered Jester title card and
+  responsive two-column menu. Singleplayer, Multiplayer, Options and Quit
+  remain functional. Friends, Sign In and Sign Up route to explicit service
+  status screens.
+- `sources/teavm/java/net/minecraft/client/gui/screens/JesterInfoScreen.java`
+  (new): added shared branded information screens with parent navigation and
+  Escape/Back behavior. Copy explicitly states that no account service is
+  connected and no credentials are collected.
+- `sources/teavm/java/net/minecraft/client/gui/screens/options/OptionsScreen.java`:
+  replaced the tiled vanilla presentation with a Jester dark panel and
+  branded settings header; left existing option controls and navigation
+  behavior intact.
+- `tests/e2e/jester-client.spec.ts` (new): added UI flow coverage for title
+  menu button IDs, Friends/Sign In/Sign Up return navigation, and Options/Done.
+- `tests/e2e/shell.spec.ts`: changed the shell title assertion to Jester Client.
+- `docs/UI-FIDELITY.md`: recorded the custom title, button and settings
+  presentation plus the explicit limitation that accounts/friends need a
+  backend.
+- `docs/IMPLEMENTATION-COVERAGE.md`: recorded the new Jester UI, backend
+  status, and updated suite inventory to 22 specs / 54 tests.
+
+Verification performed:
+- `npm ci`: installed the locked Playwright dependencies; audit reported
+  zero vulnerabilities and no package manifest/lock changes.
+- `npm run e2e -- --list`: passed and discovered 54 tests in 22 spec files,
+  including the new Jester menu test.
+- `./gradlew --no-daemon :sources:compileTeavmJava`: passed after restoring
+  the ignored Mojang client/dependency JARs needed by this checkout. The
+  earlier `:sources:generateJavaScript` attempt was blocked by those missing
+  JARs and emitted 88 dependency-related errors; TeaVM bundle generation has
+  not yet been rerun, so the new Java UI is not present in the checked-in
+  `public/classes.js` from this local verification.
+- `./build_compile.sh` was also attempted but stopped immediately because
+  this checkout has no legacy `workspace/` directory. The root
+  `:sources:compileJava` task reports `NO-SOURCE`; the successful
+  `compileTeavmJava` task is the relevant Java source compilation result.
+- Targeted Playwright static asset tests passed 3/3, confirming the page,
+  updated SVG logo and MIME types are served.
+- The browser-backed shell assertion could not launch locally: Playwright's
+  Chromium requires the missing system library `libatk-1.0.so.0`. Installing
+  OS-level libraries was not attempted. The new in-browser menu flow has
+  therefore been type/spec-discovery checked but not executed locally.
+- `git diff --check` passed. The implementation commit is
+  `0562754dab98b5e09b4e2e479a07344c012758b0`
+  (`feat: brand client UI as Jester Client`). Follow-up commits:
+  `99e73d4` (`docs: record Jester Client implementation status`),
+  `32c4f29` (`docs: record Jester Client pull request`) and
+  `4c9977d` (`docs: note PR workflow trigger limitation`).
+  They keep the worklog accurate as the branch was published and PR checks
+  were inspected.
+  GitHub denied direct writes to the parent repository; Codespaces switched
+  `origin` to the `CheezyZtar/eaglercraft-26.1.2` fork. Both commits were
+  published on fork branch `jester-client-ui`. Pull request #5 was opened
+  against `APPLEPIE6969/eaglercraft-26.1.2:main`:
+  https://github.com/APPLEPIE6969/eaglercraft-26.1.2/pull/5. CI and live-site
+  verification are pending. `gh pr checks 5` reports no checks because
+  `.github/workflows/ci.yml` triggers only on pushes to `main` or
+  `workflow_dispatch`, not on pull requests; no Actions run ID exists for
+  this branch.
+
+Open work:
+- Run the repository's full CI build, which generates the TeaVM bundle, then
+  verify the new Jester menu flow in the browser and the deployed client.
+- After PR #5 passes CI and is merged, verify the live site and record the
+  deployment run/bytes. Direct parent-repository push is unavailable with
+  current permissions.
+- Real sign-in/sign-up and a persistent friends list remain unimplemented
+  until an account backend and its security/API requirements are selected.
+
+---
+## 2026-12-03 — Restore the standard client UI and add Right Shift quick settings
+
+Request and scope:
+- The user asked to remove the Jester presentation and add a Right Shift
+  in-game menu for single-player and multiplayer. They selected the safe
+  scope: restore the prior EaglerCraftX/vanilla presentation and provide
+  client-side visual/accessibility settings only. No multiplayer gameplay
+  cheats, server-rule bypasses, or advantage-granting options were added.
+
+Files changed:
+- `README.md`: restored the EaglerCraftX 26.1.2 project heading and description.
+- `public/index.html`: restored the EaglerCraftX page metadata, favicon link,
+  loading screen, title overlay, and original color treatment.
+- `public/logo.svg`: restored the pre-Jester logo and original file mode.
+- `sources/teavm/java/net/minecraft/client/gui/screens/TitleScreen.java`:
+  removed the Jester title card and account/friends placeholder actions;
+  restored the existing vanilla-style Singleplayer, Multiplayer, disabled
+  Realms, Options, and Quit layout.
+- `sources/teavm/java/net/minecraft/client/gui/components/Button.java`:
+  removed the global Jester colors and restored vanilla widget sprites and
+  fallback bevel rendering.
+- `sources/teavm/java/net/minecraft/client/gui/screens/options/OptionsScreen.java`:
+  removed the Jester settings panel treatment and restored the tiled vanilla
+  menu background and standard Options heading.
+- `sources/teavm/java/net/minecraft/client/gui/screens/JesterInfoScreen.java`
+  and `tests/e2e/jester-client.spec.ts`: deleted the branding-only account
+  placeholder screen and its Jester-specific UI test.
+- `sources/teavm/java/net/minecraft/client/KeyMapping.java`: added the
+  Right Shift scan code (54).
+- `sources/teavm/java/net/minecraft/client/KeyboardHandler.java`: routes
+  Right Shift to the quick settings menu when a world is loaded and no screen
+  is open. The condition applies to both local and multiplayer worlds.
+- `sources/teavm/java/net/minecraft/client/gui/screens/QuickSettingsScreen.java`
+  (new): added an ordinary in-game menu with FOV decrement/increment buttons
+  (5-degree steps, clamped by the existing Options setter), Accessibility and
+  Options navigation, and Back to Game. Escape or Right Shift closes it.
+- `tests/e2e/pause-options.spec.ts`: added checks for opening/closing the
+  menu in a local world and for persisting an FOV increase.
+- `tests/e2e/gateway-protocol.spec.ts`: added checks that the same menu opens
+  and closes during a real gateway-backed multiplayer session.
+- `tests/e2e/shell.spec.ts`: restored the EaglerCraftX shell-title assertion.
+- `docs/IMPLEMENTATION-COVERAGE.md` and `docs/UI-FIDELITY.md`: removed Jester
+  presentation claims and documented the Right Shift visual/accessibility menu.
+
+Verification:
+- `./gradlew --no-daemon :sources:compileTeavmJava`: passed.
+- `./gradlew --no-daemon :sources:generateJavaScript`: passed. The generated
+  TeaVM bundle contains the new `Quick Settings`, `Decrease FOV`, and
+  `Increase FOV` strings.
+- `npm run e2e -- --list --grep "Right Shift"`: passed discovery; found the
+  single-player and multiplayer test cases (2 tests).
+- `npm run e2e -- --grep "serves the site metadata files|uses the expected content types|returns 404 for unknown paths"`:
+  passed, 3/3.
+- The attempted browser run for the new single-player/multiplayer paths could
+  not execute: Chromium exits before launch because this environment lacks
+  `libatk-1.0.so.0`; the multiplayer test also skipped because local gateway
+  jars are not built. This is an environment limitation, not a passing
+  gameplay test.
+- `git diff --check`: passed.
+- Code commit: `5b36ee0` — `feat: restore vanilla UI and add quick settings`.
+  Worklog commit: `1dfaa25` — `docs: record vanilla UI and quick settings
+  changes`. Both commits were pushed to `CheezyZtar/eaglercraft-26.1.2` branch
+  `jester-client-ui`. PR #5's title and description were updated; it remains
+  open. After the push, `gh pr checks 5` showed Vercel failed with
+  "Authorization required to deploy" and CodeRabbit skipped. The repository's
+  Build & Deploy Actions workflow did not run for this PR, so there is no
+  Actions run ID and the live deployment has not changed or been verified.
+
+Open work:
+- Get the PR through review and merge; the current deployment credentials do
+  not authorize Vercel's preview check.
+- Run the two browser-backed Right Shift tests with Chromium's missing system
+  library and the gateway jars available; confirm the local FOV behavior and
+  active multiplayer session.
+- Merge through the parent repository's normal review flow, then verify the
+  Build & Deploy workflow and the deployed client bytes.
+- Real account sign-in, username selection, skin customization, and
+  multiplayer cheat features are still not part of this implementation.
+
+---
+## 2026-12-03 — Attempt authorized PR merge
+
+- The user explicitly authorized merging PR #5 despite the failed/missing
+  checks. Before merging, the PR was confirmed open and conflict-free
+  (`mergeable: MERGEABLE`, `mergeStateStatus: UNSTABLE`). Vercel remained
+  failed with "Authorization required to deploy"; CodeRabbit was skipped;
+  the repository Build & Deploy workflow had no run.
+- Tried both `gh pr merge 5 --merge` and the explicitly authorized
+  `gh pr merge 5 --merge --admin`. Both were rejected by GitHub with
+  `GraphQL: Resource not accessible by integration (mergePullRequest)`.
+  This GitHub integration does not have permission to merge the PR. No
+  merge was performed and no source files were changed in this follow-up.
+- The PR head remains `CheezyZtar/eaglercraft-26.1.2:jester-client-ui`;
+  PR #5 remains open. Next action: a repository collaborator with merge
+  permission must merge it (or grant the connected GitHub integration the
+  required permission), then monitor CI/deployment. No credentials were
+  requested, exposed, or copied.

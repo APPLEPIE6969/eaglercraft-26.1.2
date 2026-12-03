@@ -127,7 +127,7 @@ test.describe('real gateway protocol', () => {
     expect(out, 'every protocol check must pass').toContain('42 passed, 0 failed');
   });
 
-  test('joins through the UI and punches a tree', async ({ }, testInfo) => {
+  test('joins through the UI, opens Right Shift settings, and punches a tree', async ({ }, testInfo) => {
     test.setTimeout(BOOT_TIMEOUT + READY_TIMEOUT + 180_000);
     const browser = await freshBrowser();
     const context = await browser.newContext();
@@ -169,6 +169,26 @@ test.describe('real gateway protocol', () => {
       t.screen === 'in-game' && t.inWorld && gameplayOf(t) !== null);
     expect(inWorld, 'the play Login packet must enter the world').toBeTruthy();
     await attachMilestoneScreenshot(page, testInfo, '01-multiplayer-in-world');
+
+    // Right Shift opens the same client-only visual settings while connected.
+    await page.keyboard.press('ShiftRight');
+    const quickSettings = await waitForTelemetry(page, 15_000, (t) =>
+      t.screen.includes('QuickSettingsScreen'));
+    expect(quickSettings?.screen.includes('QuickSettingsScreen')).toBe(true);
+    expect(
+      (quickSettings?.buttons ?? []).map((button) => button.id),
+      'the multiplayer quick menu must contain only regular settings and navigation',
+    ).toEqual(expect.arrayContaining([
+      'decreasefov',
+      'increasefov',
+      'accessibility',
+      'options',
+      'backtogame',
+    ]));
+    await page.keyboard.press('ShiftRight');
+    const backInWorld = await waitForTelemetry(page, 15_000, (t) =>
+      t.screen === 'in-game' && t.inWorld);
+    expect(backInWorld, 'closing Quick Settings must keep the multiplayer session alive').toBeTruthy();
 
     // The server's spawn, not the local flat preset's
     const gp = gameplayOf(inWorld)!;

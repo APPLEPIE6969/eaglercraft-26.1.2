@@ -52,6 +52,13 @@ public class KeyboardHandler {
                         }
                 }
 
+                if (key == KeyMapping.SCAN_RSHIFT && minecraft.screen == null
+                                && minecraft.isLevelLoaded()) {
+                        minecraft.setScreen(new net.minecraft.client.gui.screens.QuickSettingsScreen(
+                                        minecraft.getOptions()));
+                        return;
+                }
+
                 // Vanilla Minecraft.pauseGame: ESC while in a world with no
                 // screen open opens the pause menu (the in-world game menu).
                 if (key == 1 && minecraft.screen == null && minecraft.isLevelLoaded()) {

@@ -390,8 +390,9 @@ before the PNGs finish downloading (and as documentation of the colors).
 
 | Element | Geometry | Behavior |
 |---|---|---|
-| TitleScreen button grid | exact (topPos, pitch, sizes, x-offsets) | Singleplayer -> SelectWorldScreen; Quit = reload; Multiplayer/Realms/Options disabled until their screens exist |
+| TitleScreen button grid | exact (topPos, pitch, sizes, x-offsets) | Singleplayer -> SelectWorldScreen; Multiplayer -> server browser; Options opens settings; Realms and icon buttons remain disabled |
 | Button widget | exact constants + real sprites (nine-slice border 3) | press-to-activate on left click (vanilla fires on press); keyboard activation (Enter/Space) not yet ported |
+| Quick Settings | Right Shift while in a loaded world | FOV adjustment and links to the existing accessibility and options screens; no gameplay cheats |
 | Menu blur | exact (6x box_blur, bilinear half-step taps, radius = option, default 5) | title screen sharp; menus blurred under the tiles out of world; world+HUD blurred under the pause/options screens in world |
 | Menu background tiles | exact (16px PNG repeating every 32 GUI px, anchored at screen origin) | alpha-64 tiles over the blurred panorama |
 | CreateWorldScreen | exact (tab bar 24px, content alignY 1/6, footer h-33+6, widget sizes from the decompile) | tabs switch, CycleButtons cycle, EditBoxes accept text (keyboard), Create joins a world; Customize/Game Rules/Experiments/Data Packs disabled; no tooltips |

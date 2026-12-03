@@ -834,12 +834,17 @@ Verification:
   gameplay test.
 - `git diff --check`: passed.
 - Code commit: `5b36ee0` — `feat: restore vanilla UI and add quick settings`.
-  The worklog update is being committed separately and both commits will be
-  pushed together to the existing PR branch. No Actions run ID exists yet;
-  PR #5 remains open and the live deployment has not been changed or verified.
+  Worklog commit: `1dfaa25` — `docs: record vanilla UI and quick settings
+  changes`. Both commits were pushed to `CheezyZtar/eaglercraft-26.1.2` branch
+  `jester-client-ui`. PR #5's title and description were updated; it remains
+  open. After the push, `gh pr checks 5` showed Vercel failed with
+  "Authorization required to deploy" and CodeRabbit skipped. The repository's
+  Build & Deploy Actions workflow did not run for this PR, so there is no
+  Actions run ID and the live deployment has not changed or been verified.
 
 Open work:
-- Push the code and worklog commits to the existing PR branch.
+- Get the PR through review and merge; the current deployment credentials do
+  not authorize Vercel's preview check.
 - Run the two browser-backed Right Shift tests with Chromium's missing system
   library and the gateway jars available; confirm the local FOV behavior and
   active multiplayer session.

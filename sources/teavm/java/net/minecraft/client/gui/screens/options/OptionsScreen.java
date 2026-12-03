@@ -15,7 +15,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
  * {@code OptionsScreen} - the settings grid reached from the pause
  * menu ("Options...") and the title screen.
  *
- * <p>Layout from the decompiled 26.1.2 screen: a header with the
+ * <p>Jester Client's branded layout retains the existing controls: a header with the
  * "Options" title and a sub-row ({@code FOV} slider next to the
  * in-world difficulty button - vanilla
  * {@code createWorldOptionsButtonOrDifficultyButton}), then the
@@ -147,14 +147,17 @@ public class OptionsScreen extends Screen {
 
         @Override
         public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-                // Vanilla extractMenuBackground: alpha-64 menu tiles over the
-                // blurred background (panorama out of world / world in it),
-                // repeating every 32 GUI px (declared textureWidth 32)
-                EaglerGuiImpl.drawSpriteTiled("gui/menu_background",
-                                0, 0, this.width, this.height, 0, 0, 32);
-
-                int titleWidth = EaglerGuiImpl.widthOf("Options");
-                EaglerGuiImpl.drawText("Options", this.width / 2 - titleWidth / 2.0f,
+                EaglerGuiImpl.fillRect(0, 0, this.width, this.height, 0xD90C0D16);
+                EaglerGuiImpl.fillRect(0, 0, this.width, 30, 0xF0141520);
+                EaglerGuiImpl.fillRect(0, 30, this.width, 2, 0xFF9A5BD5);
+                int panelX = this.width / 2 - GRID_WIDTH / 2 - 8;
+                int headerY = TITLE_Y + 9 + 8;
+                int panelY = headerY - 5;
+                int panelHeight = Math.max(1, this.height - panelY - FOOTER_HEIGHT - 4);
+                EaglerGuiImpl.fillRect(panelX, panelY, GRID_WIDTH + 16, panelHeight, 0xA8171722);
+                String title = "JESTER SETTINGS";
+                int titleWidth = EaglerGuiImpl.widthOf(title);
+                EaglerGuiImpl.drawText(title, this.width / 2 - titleWidth / 2.0f,
                                 TITLE_Y, COLOR_TEXT, true);
 
                 super.render(poseStack, mouseX, mouseY, partialTick);

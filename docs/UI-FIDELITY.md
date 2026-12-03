@@ -56,8 +56,14 @@ Known intentional deviations in our port:
 | Vanilla | Ours | Why |
 |---|---|---|
 | `minecraft.stop()` quits the process | page reload (`window.location.reload()`) | browser-honest equivalent |
-| Mojang logo + splash text | DOM overlay branding (Eaglercraft / Minecraft 26.1.2) | Eaglercraft branding is deliberate; the panorama behind it is real |
+| Mojang logo + splash text | Jester Client title card and a custom 2-column menu | custom client branding and navigation |
 | `title.credits` copyright line | omitted | Eaglercraft should not carry Mojang's copyright line |
+
+The title card keeps the vanilla sharp panorama behind a dark violet panel.
+Singleplayer and Multiplayer retain their existing screen transitions;
+Friends, Sign In and Sign Up currently lead to explicit service-unavailable
+information screens. They do not collect credentials or claim to sync a
+friends list until an account backend is selected and integrated.
 
 ## Panorama (CubeMap, `net.minecraft.client.renderer.CubeMap` + `Panorama`)
 
@@ -290,7 +296,7 @@ level back to the title screen.
 
 ## OptionsScreen + AccessibilityOptionsScreen (`...screens.options.*`)
 
-OptionsScreen: "Options" title, header row = FOV slider (30..110, "Normal"
+OptionsScreen: "Jester Settings" title and custom dark panel, header row = FOV slider (30..110, "Normal"
 at 70, "Quake Pro" at 110) + the in-world difficulty CycleButton (vanilla
 `createWorldOptionsButtonOrDifficultyButton`), the 2-column sub-screen grid
 (Skin Customization / Sound Settings / Video Settings / Controls / Language
@@ -321,19 +327,17 @@ profile is seeded with the milestone "New World".
 Decompiled constants (26.1.2): `SMALL_WIDTH = 120`, `DEFAULT_WIDTH = 150`,
 `BIG_WIDTH = 200`, `DEFAULT_HEIGHT = 20`, `DEFAULT_SPACING = 8`.
 
-Render state machine (three `WidgetSprites`, now the real sprites):
+The port retains vanilla dimensions, hitboxes, labels and click semantics but
+uses the Jester Client palette instead of vanilla widget sprites:
 
-| Vanilla state | Sprite | Fallback (before PNGs load) |
+| State | Panel | Label |
 |---|---|---|
-| normal | `widget/button` | body `0xFF6F6F6F`, bevel light `0xFFA8A8A8` / dark `0xFF565656` |
-| hovered or focused | `widget/button_highlighted` | body `0xFF8291B8` |
-| disabled | `widget/button_disabled` | body `0xFF4A4A4A`, dark bevels, no hover |
+| normal | dark `0xFF171520`, violet border `0xFF473858` | white `0xFFFFFFFF` |
+| hovered | dark violet `0xFF292238`, highlighted border `0xFFB36BDF` | white `0xFFFFFFFF` |
+| disabled | dark `0xFF17171D` | gray `0xFFA0A0A0` |
 
-Label: **white `0xFFFFFFFF` when active, `0xFFA0A0A0` when disabled**
-(`AbstractWidget` decompile: `Style.EMPTY.withColor(-6250336)` for the
-inactive message; active label renders white). Modern vanilla does **not**
-tint the label yellow on hover — that was the 1.8 look; hover is expressed
-by the highlighted sprite only.
+The custom theme applies consistently to buttons across menus; the label
+remains white while active and gray while disabled.
 
 ## SelectWorldScreen (`...screens.worldselection.SelectWorldScreen`)
 
@@ -390,8 +394,8 @@ before the PNGs finish downloading (and as documentation of the colors).
 
 | Element | Geometry | Behavior |
 |---|---|---|
-| TitleScreen button grid | exact (topPos, pitch, sizes, x-offsets) | Singleplayer -> SelectWorldScreen; Quit = reload; Multiplayer/Realms/Options disabled until their screens exist |
-| Button widget | exact constants + real sprites (nine-slice border 3) | press-to-activate on left click (vanilla fires on press); keyboard activation (Enter/Space) not yet ported |
+| TitleScreen menu | custom centered layout, Jester Client branding | Singleplayer -> SelectWorldScreen; Multiplayer -> server browser; Options opens settings; account/friends buttons disclose that no service is connected |
+| Button widget | vanilla dimensions and hitboxes, custom Jester palette | press-to-activate on left click (vanilla fires on press); keyboard activation (Enter/Space) not yet ported |
 | Menu blur | exact (6x box_blur, bilinear half-step taps, radius = option, default 5) | title screen sharp; menus blurred under the tiles out of world; world+HUD blurred under the pause/options screens in world |
 | Menu background tiles | exact (16px PNG repeating every 32 GUI px, anchored at screen origin) | alpha-64 tiles over the blurred panorama |
 | CreateWorldScreen | exact (tab bar 24px, content alignY 1/6, footer h-33+6, widget sizes from the decompile) | tabs switch, CycleButtons cycle, EditBoxes accept text (keyboard), Create joins a world; Customize/Game Rules/Experiments/Data Packs disabled; no tooltips |

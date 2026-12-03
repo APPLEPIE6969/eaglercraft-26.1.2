@@ -676,3 +676,81 @@ retry re-pins the camera and verifies the crosshair (face 'up', aim
 settled, target != feet cell) before a wide right-press, success is
 verified by the edits counter + stack consumption, and the placed
 cobblestone is located near the aimed cell.
+
+---
+## 2026-12-03 — Jester Client branded UI first pass
+
+Scope and decisions:
+- The requested client name is **Jester Client** with a polished dark-violet
+  theme, custom title/menu and options presentation, while retaining the
+  Minecraft 26.1.2 gameplay and settings already in the port.
+- Account registration/login and a synced friends service were explicitly
+  deferred. The repository has no Jester account API or identity store.
+  The new Sign In, Sign Up and Friends buttons therefore open honest
+  informational screens; no password fields, local credential storage or
+  simulated friend data were added.
+
+Files changed:
+- `README.md`: changed the project-facing heading and description to Jester
+  Client while retaining the EaglercraftX 26.1.2 implementation reference.
+- `public/index.html`: updated document/social metadata, loading title,
+  loading colors and the title-overlay footer to the Jester identity. Kept
+  the internal canvas ID and runtime configuration unchanged for existing
+  automation and browser boot behavior.
+- `public/logo.svg`: replaced the previous mark with a custom violet/pink
+  jester-inspired favicon. `index.html` now references this SVG directly.
+- `sources/teavm/java/net/minecraft/client/gui/components/Button.java`:
+  applied the dark-violet palette, hover border and accent rail to buttons
+  globally; kept vanilla button dimensions, labels, enabled behavior and
+  click callbacks.
+- `sources/teavm/java/net/minecraft/client/gui/screens/TitleScreen.java`:
+  replaced the vanilla button grid with a centered Jester title card and
+  responsive two-column menu. Singleplayer, Multiplayer, Options and Quit
+  remain functional. Friends, Sign In and Sign Up route to explicit service
+  status screens.
+- `sources/teavm/java/net/minecraft/client/gui/screens/JesterInfoScreen.java`
+  (new): added shared branded information screens with parent navigation and
+  Escape/Back behavior. Copy explicitly states that no account service is
+  connected and no credentials are collected.
+- `sources/teavm/java/net/minecraft/client/gui/screens/options/OptionsScreen.java`:
+  replaced the tiled vanilla presentation with a Jester dark panel and
+  branded settings header; left existing option controls and navigation
+  behavior intact.
+- `tests/e2e/jester-client.spec.ts` (new): added UI flow coverage for title
+  menu button IDs, Friends/Sign In/Sign Up return navigation, and Options/Done.
+- `tests/e2e/shell.spec.ts`: changed the shell title assertion to Jester Client.
+- `docs/UI-FIDELITY.md`: recorded the custom title, button and settings
+  presentation plus the explicit limitation that accounts/friends need a
+  backend.
+- `docs/IMPLEMENTATION-COVERAGE.md`: recorded the new Jester UI, backend
+  status, and updated suite inventory to 22 specs / 54 tests.
+
+Verification performed:
+- `npm ci`: installed the locked Playwright dependencies; audit reported
+  zero vulnerabilities and no package manifest/lock changes.
+- `npm run e2e -- --list`: passed and discovered 54 tests in 22 spec files,
+  including the new Jester menu test.
+- `./gradlew --no-daemon :sources:compileTeavmJava`: passed after restoring
+  the ignored Mojang client/dependency JARs needed by this checkout. The
+  earlier `:sources:generateJavaScript` attempt was blocked by those missing
+  JARs and emitted 88 dependency-related errors; TeaVM bundle generation has
+  not yet been rerun, so the new Java UI is not present in the checked-in
+  `public/classes.js` from this local verification.
+- `./build_compile.sh` was also attempted but stopped immediately because
+  this checkout has no legacy `workspace/` directory. The root
+  `:sources:compileJava` task reports `NO-SOURCE`; the successful
+  `compileTeavmJava` task is the relevant Java source compilation result.
+- Targeted Playwright static asset tests passed 3/3, confirming the page,
+  updated SVG logo and MIME types are served.
+- The browser-backed shell assertion could not launch locally: Playwright's
+  Chromium requires the missing system library `libatk-1.0.so.0`. Installing
+  OS-level libraries was not attempted. The new in-browser menu flow has
+  therefore been type/spec-discovery checked but not executed locally.
+- `git diff --check` passed. No CI run, commit, push or live-site verification
+  has occurred yet.
+
+Open work:
+- Run the repository's full CI build, which generates the TeaVM bundle, then
+  verify the new Jester menu flow in the browser and the deployed client.
+- Real sign-in/sign-up and a persistent friends list remain unimplemented
+  until an account backend and its security/API requirements are selected.

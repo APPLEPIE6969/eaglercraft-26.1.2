@@ -1,6 +1,6 @@
-# EaglercraftX 26.1.2
+# Jester Client
 
-> Play Minecraft 26.1.2 in your browser — optimized and modernized for the unobfuscated era.
+> A custom-branded browser client for Minecraft 26.1.2, built on the EaglercraftX port.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.1.2-green.svg)](https://www.minecraft.net)

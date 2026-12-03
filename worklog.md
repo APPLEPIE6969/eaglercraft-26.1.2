@@ -852,3 +852,22 @@ Open work:
   Build & Deploy workflow and the deployed client bytes.
 - Real account sign-in, username selection, skin customization, and
   multiplayer cheat features are still not part of this implementation.
+
+---
+## 2026-12-03 — Attempt authorized PR merge
+
+- The user explicitly authorized merging PR #5 despite the failed/missing
+  checks. Before merging, the PR was confirmed open and conflict-free
+  (`mergeable: MERGEABLE`, `mergeStateStatus: UNSTABLE`). Vercel remained
+  failed with "Authorization required to deploy"; CodeRabbit was skipped;
+  the repository Build & Deploy workflow had no run.
+- Tried both `gh pr merge 5 --merge` and the explicitly authorized
+  `gh pr merge 5 --merge --admin`. Both were rejected by GitHub with
+  `GraphQL: Resource not accessible by integration (mergePullRequest)`.
+  This GitHub integration does not have permission to merge the PR. No
+  merge was performed and no source files were changed in this follow-up.
+- The PR head remains `CheezyZtar/eaglercraft-26.1.2:jester-client-ui`;
+  PR #5 remains open. Next action: a repository collaborator with merge
+  permission must merge it (or grant the connected GitHub integration the
+  required permission), then monitor CI/deployment. No credentials were
+  requested, exposed, or copied.

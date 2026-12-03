@@ -747,17 +747,20 @@ Verification performed:
   OS-level libraries was not attempted. The new in-browser menu flow has
   therefore been type/spec-discovery checked but not executed locally.
 - `git diff --check` passed. Commit `0562754dab98b5e09b4e2e479a07344c012758b0`
-  (`feat: brand client UI as Jester Client`) was created. GitHub has no write
-  access configured for the parent `APPLEPIE6969/eaglercraft-26.1.2`
-  repository; the Codespaces Git integration switched `origin` to the
-  `CheezyZtar/eaglercraft-26.1.2` fork. This commit has not been pushed to
-  either remote, and there is no CI run or live-site verification yet.
+  (`feat: brand client UI as Jester Client`) and follow-up
+  `99e73d4` (`docs: record Jester Client implementation status`) were created.
+  GitHub denied direct writes to the parent repository; Codespaces switched
+  `origin` to the `CheezyZtar/eaglercraft-26.1.2` fork. Both commits were
+  published on fork branch `jester-client-ui`. Pull request #5 was opened
+  against `APPLEPIE6969/eaglercraft-26.1.2:main`:
+  https://github.com/APPLEPIE6969/eaglercraft-26.1.2/pull/5. CI and live-site
+  verification are pending.
 
 Open work:
 - Run the repository's full CI build, which generates the TeaVM bundle, then
   verify the new Jester menu flow in the browser and the deployed client.
-- Decide whether to publish the existing commit to the fork and open a pull
-  request against `APPLEPIE6969/eaglercraft-26.1.2`; direct parent-repository
-  push is unavailable with current permissions.
+- After PR #5 passes CI and is merged, verify the live site and record the
+  deployment run/bytes. Direct parent-repository push is unavailable with
+  current permissions.
 - Real sign-in/sign-up and a persistent friends list remain unimplemented
   until an account backend and its security/API requirements are selected.

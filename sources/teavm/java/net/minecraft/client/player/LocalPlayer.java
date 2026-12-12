@@ -1,5 +1,9 @@
 package net.minecraft.client.player;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -84,6 +88,13 @@ public class LocalPlayer {
         /** Vanilla Abilities.mayfly - true in creative. */
         public final boolean mayfly;
         public boolean crouching;
+
+        /** Client-owned survival state used by the mod HUD and auto-totem. */
+        private float health = 20.0F;
+        private float armorPoints;
+        private float shieldStrength = 100.0F;
+        private int fireTicks;
+        private final List<String> potionEffects = new ArrayList<String>();
 
         /** Vanilla LocalPlayer (client) walk/fly speeds. */
         public static final float WALKING_SPEED = 0.1F;
@@ -185,6 +196,67 @@ public class LocalPlayer {
 
         public boolean isSprinting() {
                 return this.sprinting;
+        }
+
+        public float getHealth() {
+                return this.health;
+        }
+
+        public float getArmorPoints() {
+                return this.armorPoints;
+        }
+
+        public float getShieldStrength() {
+                return this.shieldStrength;
+        }
+
+        public int getFireTicks() {
+                return this.fireTicks;
+        }
+
+        public List<String> getPotionEffects() {
+                return Collections.unmodifiableList(this.potionEffects);
+        }
+
+        public void setArmorPoints(float armorPoints) {
+                this.armorPoints = Math.max(0.0F, Math.min(20.0F, armorPoints));
+        }
+
+        public void setShieldStrength(float shieldStrength) {
+                this.shieldStrength = Math.max(0.0F, Math.min(100.0F, shieldStrength));
+        }
+
+        public void setFireTicks(int fireTicks) {
+                this.fireTicks = Math.max(0, fireTicks);
+        }
+
+        public void setPotionEffects(List<String> effects) {
+                this.potionEffects.clear();
+                if (effects != null) {
+                        this.potionEffects.addAll(effects);
+                }
+        }
+
+        /** Applies damage, with auto-totem rescue at lethal damage. */
+        public void takeDamage(float amount) {
+                if (amount <= 0.0F || this.health <= 0.0F) {
+                        return;
+                }
+                float armorFactor = Math.max(0.0F, Math.min(1.0F,
+                                this.armorPoints / 20.0F));
+                float damage = amount * (1.0F - armorFactor * 0.8F);
+                float nextHealth = this.health - damage;
+                if (nextHealth <= 0.0F && this.minecraft.getMods().isAutoTotemEnabled()) {
+                        int totemSlot = this.minecraft.getInventory()
+                                        .findItem(net.minecraft.world.item.Items.TOTEM_OF_UNDYING);
+                        if (totemSlot >= 0) {
+                                this.minecraft.getInventory().consumeSlot(totemSlot);
+                                this.health = 1.0F;
+                                this.fireTicks = 0;
+                                return;
+                        }
+                }
+                this.health = Math.max(0.0F, nextHealth);
         }
 
         public void setSprinting(boolean sprinting) {
@@ -508,6 +580,9 @@ public class LocalPlayer {
                 // the fall - damage lands here once health is simulated
                 this.onGround = yCollision && dy < 0.0D;
                 if (this.onGround) {
+                        if (this.fallDistance > 3.0F) {
+                                takeDamage(this.fallDistance - 3.0F);
+                        }
                         this.fallDistance = 0.0F;
                 } else if (resolved.y < 0.0D) {
                         this.fallDistance = (float) ((double) this.fallDistance - resolved.y);
@@ -745,7 +820,7 @@ public class LocalPlayer {
             double dx = cx - this.x;
             double dyy = cy - (this.y + EYE_HEIGHT);
             double dz = cz - this.z;
-            double maxRange = BLOCK_INTERACTION_RANGE + 1.0D;
+            double maxRange = this.minecraft.getMods().getReachDistance() + 1.0D;
             return dx * dx + dyy * dyy + dz * dz <= maxRange * maxRange;
         }
 }

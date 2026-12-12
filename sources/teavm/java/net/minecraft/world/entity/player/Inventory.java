@@ -121,6 +121,27 @@ public class Inventory {
                 return (slot >= 0 && slot < TOTAL_SIZE) ? slots[slot] : Blocks.AIR;
         }
 
+        /** Counts all stacks of an item across the full inventory. */
+        public int countItem(int blockId) {
+                int total = 0;
+                for (int i = 0; i < TOTAL_SIZE; i++) {
+                        if (slots[i] == blockId && counts[i] > 0) {
+                                total += counts[i];
+                        }
+                }
+                return total;
+        }
+
+        /** Finds the first non-empty slot containing the requested item. */
+        public int findItem(int blockId) {
+                for (int i = 0; i < TOTAL_SIZE; i++) {
+                        if (slots[i] == blockId && counts[i] > 0) {
+                                return i;
+                        }
+                }
+                return -1;
+        }
+
         /** Sets a slot directly (inventory-screen writes; id 0 / count 0 clears). */
         public void setSlot(int slot, int blockId, int count) {
                 if (slot < 0 || slot >= TOTAL_SIZE) {

@@ -98,7 +98,7 @@ test.describe('pause menu, options and world persistence', () => {
       'sendfeedback',
       'reportbugs',
       'options',
-      'opentolan',
+      'mods',
       'saveandquittotitle',
     ]) {
       expect(
@@ -110,9 +110,45 @@ test.describe('pause menu, options and world persistence', () => {
     expect(byId('backtogame')?.active, 'Back to Game must be active').toBe(true);
     expect(byId('advancements')?.active, 'Advancements must be disabled (no system yet)').toBe(false);
     expect(byId('statistics')?.active, 'Statistics must be disabled (no system yet)').toBe(false);
-    expect(byId('opentolan')?.active, 'Open to LAN must be disabled (no networking)').toBe(false);
+    expect(byId('mods')?.active, 'Mods must be active').toBe(true);
     expect(byId('saveandquittotitle')?.active, 'Save and Quit to Title must be active').toBe(true);
     await attachMilestoneScreenshot(page, testInfo, '02-pause-menu');
+
+    // ── Mods... opens the client mod suite and toggles persist in the screen ──
+    await clickBridgeButton(page, 'mods', 'the pause menu must expose a clickable Mods button');
+    const modsState = await waitForTelemetry(
+      page,
+      15_000,
+      (t) => t.screen.includes('ModsScreen'),
+    );
+    expect(
+      modsState?.screen.includes('ModsScreen'),
+      `clicking Mods must open the ModsScreen (last telemetry: ${JSON.stringify(modsState)})`,
+    ).toBe(true);
+    const modsIds = (modsState?.buttons ?? []).map((b) => b.id);
+    expect(modsIds, 'the mod suite must carry Armor HUD').toContain('armorhudon');
+    expect(modsIds, 'the mod suite must carry Freecam').toContain('freecamoff');
+    expect(modsIds, 'the mod suite must carry reach').toContain('reach45');
+    await clickBridgeButton(page, 'armorhudon', 'the mod suite must expose Armor HUD');
+    const toggledMods = await waitForTelemetry(
+      page,
+      15_000,
+      (t) => (t.buttons ?? []).some((b) => b.id === 'armorhudoff'),
+    );
+    expect(
+      (toggledMods?.buttons ?? []).some((b) => b.id === 'armorhudoff'),
+      'Armor HUD must toggle from ON to OFF',
+    ).toBe(true);
+    await clickBridgeButton(page, 'done', 'the Mods screen must expose Done');
+    const backAtPauseFromMods = await waitForTelemetry(
+      page,
+      15_000,
+      (t) => t.screen.includes('PauseScreen'),
+    );
+    expect(
+      backAtPauseFromMods?.screen.includes('PauseScreen'),
+      'Done must return to the pause menu',
+    ).toBe(true);
 
     // ── Options... opens the vanilla grid with the FOV slider + difficulty ──
     await clickBridgeButton(page, 'options', 'the pause menu must expose a clickable Options button');

@@ -74,6 +74,7 @@ public class Minecraft implements com.mojang.blaze3d.platform.WindowEventHandler
         private final TextureManager textureManager;
         private final SoundManager soundManager;
         private final Gui gui;
+        private final EaglerMods mods;
 
         // ========== Game State ==========
         public Screen screen;
@@ -136,6 +137,7 @@ public class Minecraft implements com.mojang.blaze3d.platform.WindowEventHandler
                         // Step 3: Initialize Options
                         this.options = new Options(this, new java.io.File("/eaglercraft"));
                         ClientMain.log("[Minecraft] Options loaded");
+                        this.mods = new EaglerMods();
 
                         // Step 4: Create subsystem stubs
                         this.textureManager = new TextureManager();
@@ -329,6 +331,7 @@ public class Minecraft implements com.mojang.blaze3d.platform.WindowEventHandler
                         if (this.gui != null) {
                                 this.gui.tick();
                         }
+                        this.mods.tick(this);
 
                         // Update FPS counter
                         this.frameCount++;
@@ -503,6 +506,10 @@ public class Minecraft implements com.mojang.blaze3d.platform.WindowEventHandler
 
         public Options getOptions() {
                 return this.options;
+        }
+
+        public EaglerMods getMods() {
+                return this.mods;
         }
 
         // ========== User / Profile ==========

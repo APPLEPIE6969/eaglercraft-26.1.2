@@ -171,6 +171,11 @@ public class Button extends AbstractWidget {
                 return message;
         }
 
+        /** Updates the centered button label. */
+        public void setMessage(String message) {
+                this.message = message != null ? message : "";
+        }
+
         /**
          * The bridge id, derived from the message exactly like the
          * telemetry serializer derives it ("Play Selected World" ->

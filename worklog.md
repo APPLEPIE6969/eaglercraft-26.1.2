@@ -676,3 +676,121 @@ retry re-pins the camera and verifies the crosshair (face 'up', aim
 settled, target != feet cell) before a wide right-press, success is
 verified by the edits counter + stack consumption, and the placed
 cobblestone is located near the aimed cell.
+
+---
+Task ID: 14
+Agent: main
+Task: add a built-in Eaglercraft mod suite (HUD, freecam, reach, auto-totem)
+
+Work Log:
+- User request: add in-game mods for Armor HUD, Totem Counter, Low Shield,
+  Fire Indicator, Small Items (configurable size), Compass, FPS, Potion
+  Effects, Coordinates, Freecam, Auto Totem, and configurable reach from
+  4.0 to 5.0 blocks. The request was clarified to mean two separate warnings
+  (low shield and fire) and a configurable 4.0-5.0 reach range.
+- Added `sources/teavm/java/net/minecraft/client/EaglerMods.java`, a
+  browser-client mod manager with localStorage persistence. It owns the
+  toggle state, item scale, reach setting, and freecam camera state.
+  Freecam uses the real player yaw/pitch and the movement keys to move
+  through the world without moving the player; the world renderer and
+  crosshair ray now use the freecam eye when enabled. Reach is applied
+  both to the frame ray and the block-interaction range check.
+- Added `sources/teavm/java/net/minecraft/client/gui/screens/options/
+  ModsScreen.java`, a 2-column in-game settings screen. It exposes every
+  requested toggle plus cyclic Item Scale (50/75/100/125/150%) and Reach
+  (4.0/4.5/5.0). The screen persists changes through `EaglerMods`.
+- Added F6/F7/F8 key mappings: Freecam, Auto Totem, and Mods menu.
+  `KeyboardHandler` routes them in-world and `PauseScreen` now has an
+  active "Mods..." button in the former disabled Open to LAN slot.
+- Added mod HUD rendering in `EaglerMods.renderHud`, called from
+  `Gui.render`: coordinates, compass heading, FPS, armor points, totem
+  count, low-shield warning, fire warning, and active effect count.
+  The Armor HUD reads `LocalPlayer.getArmorPoints`; shield/fire/effects
+  read the real `LocalPlayer` state; Totem Counter scans the real
+  `Inventory`. The client has no armor/offhand/effect or live shield/fire
+  subsystem, so unavailable state is deliberately shown as 0/none rather
+  than fabricated. This limitation is also documented in the class
+  comment.
+- Added `LocalPlayer` survival-state hooks for armor, shield, fire and
+  potion effects, plus `takeDamage`. Fall damage now calls `takeDamage`
+  when landing. Auto Totem is real at the damage-rescue boundary:
+  lethal damage consumes a Totem of Undying from the real inventory,
+  restores 1 health, and clears fire. It is disabled by default.
+- Added `Items.TOTEM_OF_UNDYING` (id 4113) and `Inventory.countItem` /
+  `findItem`, so the Totem Counter and Auto Totem have real inventory
+  backing. The existing item icon pipeline resolves
+  `item/totem_of_undying`, which is present in the complete vanilla
+  asset bundle.
+- Updated `Gui.renderHotbar` to apply the configured item scale to the
+  selected hotbar icon size and count position. The mod is off by default
+  and returns to vanilla 16x16 icons when disabled.
+- Updated `Minecraft` to construct, tick and expose `EaglerMods`.
+  `GameRenderer` now reads the mod camera eye and reach distance.
+- Updated `Button` with `setMessage`, used by the Mods screen to update
+  toggle labels and cyclic settings without rebuilding the screen.
+- Updated `tests/e2e/pause-options.spec.ts`: the pause menu now expects
+  an active Mods button, opens the Mods screen, asserts the Armor HUD /
+  Freecam / Reach controls, toggles Armor HUD, and returns to Pause.
+- Updated `docs/IMPLEMENTATION-COVERAGE.md` with the mod-suite row.
+
+Verification:
+- `git diff --check` passed.
+- `./gradlew sources:compileJava` passed (`NO-SOURCE`, build success).
+- `./gradlew sources:compileTeavmJava` was attempted twice. The current
+  sandbox lacks the gitignored `sources/libs` dependency directory, so
+  the task fails across the existing source tree on missing
+  `com.mojang.datafixers`, Gson and other dependency symbols. The compile
+  log was filtered for every changed Java file: no changed-file errors
+  appeared. The first pass did expose `EaglerMods` using the nonexistent
+  `Minecraft.getCurrentFps()`; that was corrected to the existing
+  `Minecraft.getFps()`, and the second pass found no changed-file errors.
+- `npm ci` passed (3 packages installed, zero vulnerabilities).
+- `npm exec --package typescript -- tsc --noEmit` was attempted. The
+  repository-wide TypeScript check has existing unrelated errors in
+  chaos/context/crafting/features/fixtures/gateway/geometry/input/
+  multiplayer/support. The changed `pause-options.spec.ts` produced no
+  TypeScript error in that run.
+- Full browser e2e and deploy CI are not yet available in this sandbox
+  because the gitignored `sources/libs` dependency directory is absent
+  and the TeaVM compile cannot be completed. The code is not yet pushed;
+  the next session must restore the build dependencies, run the targeted
+  Pause/Mods e2e, run the full Build & Deploy workflow, verify the live
+  site, then append the commit/CI IDs and push the worklog.
+
+Open:
+- Restore `sources/libs` / the build workspace, then run
+  `./gradlew sources:compileTeavmJava` and the full build.
+- Run `npx playwright test tests/e2e/pause-options.spec.ts` against the
+  rebuilt client. The test should prove the Mods screen opens, toggles
+  Armor HUD, and returns to Pause.
+- Run CI and verify the live site after the commit/push.
+
+Commit checkpoint:
+- First implementation commit: `6ded371` (`feat: add built-in Eaglercraft
+  mod suite`). It contains the complete mod manager, Mods screen, HUD
+  wiring, freecam/reach changes, Totem item/inventory hooks, fall-damage
+  auto-totem rescue, pause-menu integration, focused Playwright test
+  update, implementation-coverage update, and this worklog entry.
+- The repository's original upstream (`APPLEPIE6969`) is read-only for
+  this account. GitHub CLI created `viliusEZ/eaglercraft-26.1.2` and
+  rewired `origin` to that fork; `upstream` now points to the original
+  repository. The implementation is ready to push to `origin/main`.
+- This checkpoint entry will be committed separately so the worklog
+  records the implementation commit hash without rewriting that commit.
+
+Push / PR checkpoint:
+- Implementation commit `6ded371` was pushed to `origin/main` as commit
+  `7fbb4bb` (worklog checkpoint) on the writable fork
+  `viliusEZ/eaglercraft-26.1.2`.
+- Opened upstream PR `APPLEPIE6969/eaglercraft-26.1.2#6` from
+  `viliusEZ:main` to `APPLEPIE6969:main`. GitHub reports the PR as open,
+  mergeable, with no status checks currently attached.
+- Attempted to dispatch the fork's `Build & Deploy` workflow directly.
+  GitHub returned HTTP 403 (`Resource not accessible by integration`);
+  the fork also currently lists no workflow runs. Therefore CI/deploy/live
+  verification remains blocked by repository permissions and workflow
+  availability, not by a reported test failure.
+- Local verification remains as recorded above. The focused Playwright
+  spec lists cleanly (`pause-options.spec.ts`: 2 tests) and `git diff
+  --check` passed. The full TeaVM compile is still blocked in this sandbox
+  by the absent gitignored `sources/libs` dependency directory.

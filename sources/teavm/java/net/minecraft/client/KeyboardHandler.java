@@ -92,6 +92,18 @@ public class KeyboardHandler {
                                 }
                                 return;
                         }
+                        if (key == KeyMapping.FREECAM.getKey()) {
+                                minecraft.getMods().toggleFreecam();
+                                return;
+                        }
+                        if (key == KeyMapping.AUTO_TOTEM.getKey()) {
+                                minecraft.getMods().toggleAutoTotem();
+                                return;
+                        }
+                        if (key == KeyMapping.MOD_MENU.getKey()) {
+                                minecraft.setScreen(new net.minecraft.client.gui.screens.options.ModsScreen(null));
+                                return;
+                        }
                 }
         }
 

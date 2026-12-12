@@ -68,6 +68,7 @@ public class Gui {
 
                 renderCrosshair(guiWidth, guiHeight);
                 renderHotbar(guiWidth, guiHeight);
+                minecraft.getMods().renderHud(minecraft, guiWidth, guiHeight);
         }
 
         /**
@@ -150,15 +151,18 @@ public class Gui {
                                         continue;
                                 }
                                 String tex = iconTexture(blockId);
-                                int sx = x0 + slot * SLOT_SIZE + 3;
-                                int sy = y0 + 3;
+                                float scale = minecraft.getMods().getItemScale();
+                                int iconSize = Math.round(16.0F * scale);
+                                int sx = x0 + slot * SLOT_SIZE + 10 - iconSize / 2;
+                                int sy = y0 + 11 - iconSize / 2;
                                 if (tex != null) {
-                                        EaglerGuiImpl.drawSprite(tex, sx, sy, 16, 16);
+                                        EaglerGuiImpl.drawSprite(tex, sx, sy, iconSize, iconSize);
                                 }
                                 if (count > 1) {
                                         String label = String.valueOf(count);
                                         float width = EaglerGuiImpl.widthOf(label);
-                                        EaglerGuiImpl.drawText(label, sx + 16 - width, sy + 8,
+                                        EaglerGuiImpl.drawText(label, sx + iconSize - width,
+                                                        sy + iconSize / 2.0F,
                                                         0xFFFFFFFF, true);
                                 }
                         }

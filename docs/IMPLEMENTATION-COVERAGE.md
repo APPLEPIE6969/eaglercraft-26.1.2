@@ -44,6 +44,7 @@ single-player/multiplayer client needs first. Per system:
 | Sky: day/night timeline, sun/moon, sky colors | done | `SkyTimeline`, `SkyRenderer` |
 | Sound | partial | `client/sounds`, `SoundManager` |
 | Multiplayer: connect flow + gateway protocol | done | `network`, `Connection`, `ClientPacketListener` |
+| Browser-client mod suite: HUD toggles, item scale, compass/coords/FPS, freecam, reach, auto-totem rescue | done (subset) | `client/EaglerMods`, `gui/screens/options/ModsScreen` |
 | Mob entities (zombies, animals, item drops, arrows) | **missing** | only `world/entity/player` exists |
 | Redstone, hoppers, other block entities | **missing** | no block-entity system yet |
 | Nether/End dimensions, portals | **missing** | single-dimension world |

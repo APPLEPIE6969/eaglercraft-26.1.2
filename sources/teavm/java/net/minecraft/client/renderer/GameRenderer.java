@@ -184,9 +184,9 @@ public class GameRenderer {
                                         // Vanilla Camera.setup reads getEyePosition
                                         // (partialTick): the eye position lerped
                                         // between the last two simulation ticks
-                                        double eyeX = player.getEyeX(partialTick);
-                                        double eyeY = player.getEyeY(partialTick);
-                                        double eyeZ = player.getEyeZ(partialTick);
+                                        double eyeX = minecraft.getMods().getCameraEyeX(player, partialTick);
+                                        double eyeY = minecraft.getMods().getCameraEyeY(player, partialTick);
+                                        double eyeZ = minecraft.getMods().getCameraEyeZ(player, partialTick);
                                         double yawRad = player.yRot * (Math.PI / 180.0D);
                                         double pitchRad = player.xRot * (Math.PI / 180.0D);
                                         double cosPitch = Math.cos(pitchRad);
@@ -195,7 +195,7 @@ public class GameRenderer {
                                         double dirZ = Math.cos(yawRad) * cosPitch;
                                         minecraft.pickFromEye(eyeX, eyeY, eyeZ,
                                                 dirX, dirY, dirZ,
-                                                net.minecraft.client.player.LocalPlayer.BLOCK_INTERACTION_RANGE);
+                                                minecraft.getMods().getReachDistance());
 
                                         minecraft.getLevelRenderer().renderLevel(gl,
                                                 pxWidth, pxHeight,

@@ -102,7 +102,7 @@ public class PauseScreen extends Screen {
                                 "Report Bugs", button -> PlatformInput.openURL(
                                                 "https://bugs.mojang.com", "_blank")));
 
-                // Row 3: Options... | Open to LAN (no networking: disabled)
+                // Row 3: Options... | Mods...
                 this.addRenderableWidget(new Button(colL, gy + MENU_PADDING_TOP
                                 + 3 * (Button.HEIGHT + CELL_GAP), BUTTON_WIDTH_HALF, Button.HEIGHT,
                                 "Options...", button -> {
@@ -112,11 +112,14 @@ public class PauseScreen extends Screen {
                                         }
                                 }));
 
-                Button openToLan = new Button(colR, gy + MENU_PADDING_TOP
-                                + 3 * (Button.HEIGHT + CELL_GAP), BUTTON_WIDTH_HALF, Button.HEIGHT,
-                                "Open to LAN", button -> { });
-                openToLan.setActive(false);
-                this.addRenderableWidget(openToLan);
+                this.addRenderableWidget(new Button(colR, gy + MENU_PADDING_TOP
+                                + 3 * (Button.HEIGHT + CELL_GAP), BUTTON_WIDTH_HALF,
+                                Button.HEIGHT, "Mods...", button -> {
+                                        if (this.minecraft != null) {
+                                                this.minecraft.setScreen(
+                                                                new net.minecraft.client.gui.screens.options.ModsScreen(this));
+                                        }
+                                }));
 
                 // Row 4: Save and Quit to Title (local worlds) / Disconnect
                 // (multiplayer) - vanilla disconnectButtonLabel, colspan 2.

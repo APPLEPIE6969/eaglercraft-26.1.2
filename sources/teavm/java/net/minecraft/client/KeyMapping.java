@@ -70,6 +70,9 @@ public class KeyMapping {
         public static final int SCAN_SPACE = 57;
         public static final int SCAN_F2 = 60;          // F2 (SET-1: F1=59, F2=60)
         public static final int SCAN_F5 = 63;
+        public static final int SCAN_F6 = 64;
+        public static final int SCAN_F7 = 65;
+        public static final int SCAN_F8 = 66;
         public static final int SCAN_F11 = 87;
 
         /** The registered binds, by vanilla name. */
@@ -99,6 +102,9 @@ public class KeyMapping {
         public static final KeyMapping TOGGLE_PERSPECTIVE =
                         register("key.togglePerspective", Category.INTERFACE, SCAN_F5);
         public static final KeyMapping FULLSCREEN = register("key.fullscreen", Category.INTERFACE, SCAN_F11);
+        public static final KeyMapping FREECAM = register("key.freecam", Category.MISC, SCAN_F6);
+        public static final KeyMapping AUTO_TOTEM = register("key.autoTotem", Category.MISC, SCAN_F7);
+        public static final KeyMapping MOD_MENU = register("key.modMenu", Category.MISC, SCAN_F8);
 
         /** The bind this KeyMapping listens on (scan code, 0 = unbound). */
         private int key;

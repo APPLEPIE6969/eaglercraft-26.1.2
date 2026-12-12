@@ -69,6 +69,8 @@ public final class Items {
         public static final int IRON_SHOVEL = register(4110, "iron_shovel", "Iron Shovel", 1);
         public static final int IRON_SWORD = register(4111, "iron_sword", "Iron Sword", 1);
         public static final int IRON_HOE = register(4112, "iron_hoe", "Iron Hoe", 1);
+        public static final int TOTEM_OF_UNDYING =
+                        register(4113, "totem_of_undying", "Totem of Undying", 1);
 
         private static int register(int id, String name, String displayName,
                         int maxStack) {

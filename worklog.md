@@ -764,3 +764,16 @@ Open:
   rebuilt client. The test should prove the Mods screen opens, toggles
   Armor HUD, and returns to Pause.
 - Run CI and verify the live site after the commit/push.
+
+Commit checkpoint:
+- First implementation commit: `6ded371` (`feat: add built-in Eaglercraft
+  mod suite`). It contains the complete mod manager, Mods screen, HUD
+  wiring, freecam/reach changes, Totem item/inventory hooks, fall-damage
+  auto-totem rescue, pause-menu integration, focused Playwright test
+  update, implementation-coverage update, and this worklog entry.
+- The repository's original upstream (`APPLEPIE6969`) is read-only for
+  this account. GitHub CLI created `viliusEZ/eaglercraft-26.1.2` and
+  rewired `origin` to that fork; `upstream` now points to the original
+  repository. The implementation is ready to push to `origin/main`.
+- This checkpoint entry will be committed separately so the worklog
+  records the implementation commit hash without rewriting that commit.

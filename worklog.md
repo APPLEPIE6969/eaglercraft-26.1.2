@@ -777,3 +777,20 @@ Commit checkpoint:
   repository. The implementation is ready to push to `origin/main`.
 - This checkpoint entry will be committed separately so the worklog
   records the implementation commit hash without rewriting that commit.
+
+Push / PR checkpoint:
+- Implementation commit `6ded371` was pushed to `origin/main` as commit
+  `7fbb4bb` (worklog checkpoint) on the writable fork
+  `viliusEZ/eaglercraft-26.1.2`.
+- Opened upstream PR `APPLEPIE6969/eaglercraft-26.1.2#6` from
+  `viliusEZ:main` to `APPLEPIE6969:main`. GitHub reports the PR as open,
+  mergeable, with no status checks currently attached.
+- Attempted to dispatch the fork's `Build & Deploy` workflow directly.
+  GitHub returned HTTP 403 (`Resource not accessible by integration`);
+  the fork also currently lists no workflow runs. Therefore CI/deploy/live
+  verification remains blocked by repository permissions and workflow
+  availability, not by a reported test failure.
+- Local verification remains as recorded above. The focused Playwright
+  spec lists cleanly (`pause-options.spec.ts`: 2 tests) and `git diff
+  --check` passed. The full TeaVM compile is still blocked in this sandbox
+  by the absent gitignored `sources/libs` dependency directory.
